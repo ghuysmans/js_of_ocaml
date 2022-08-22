@@ -4,5 +4,6 @@
   js_of_ocaml-compiler
   compiler-libs.common
   js_of_ocaml-compiler.findlib-support)
+ (preprocess (pps ppx_regexp))
  (flags
   (:standard -safe-string)))

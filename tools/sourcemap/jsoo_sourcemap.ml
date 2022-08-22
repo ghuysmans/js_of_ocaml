@@ -134,6 +134,28 @@ let summarize ?(prefix="") t o =
         Either (f a, f b)
   ) o
 
+let parse_loc line =
+  let make source l c =
+    match int_of_string_opt l, int_of_string_opt c with
+    | None, _ -> Error "missing line"
+    | _, None -> Error "missing column"
+    | Some line, Some col -> Ok {source; line; col}
+  in
+  match%pcre line with
+  | {|^(?<f>.*):(?<l>[0-9]+):(?<c>[0-9]+)$|} ->
+    (* terse syntax *)
+    make f l c
+  | {|^ *at (?<name>[^(]+) \((?<f>[^:]+):(?<l>[0-9]+):(?<c>[0-9]+)\)$|} ->
+    (* Chrome *)
+    ignore name;
+    make f l c
+  | {|^(?<cur>>| )[	](?<name>[^[]+) \[(?<f>[^]]+)\] Line (?<l>[0-9]+)[	]Script$|} ->
+    (* Visual Studio *)
+    ignore (cur, name);
+    make f l "1"
+  | _ ->
+    Error "unrecognized syntax"
+
 let () =
   let file, op =
     match Sys.argv with
@@ -164,19 +186,19 @@ let () =
       ["_build"; "default"]
   in
   let rec translate i =
-    match read_line () |> String.split_on_char ~sep:':' with
-    | [f; l; c] ->
-      let gen_line, gen_col = int_of_string l, int_of_string c in
-      ignore f; (* FIXME *)
-      lookup ~gen_line ~gen_col i |>
-        summarize ~prefix sm |>
-        Option.map ~f:show_range |>
-        Option.value ~default:"not found" |>
-        Printf.printf "%s\n";
-      translate i
-    | _ ->
-      Printf.eprintf "syntax error: expected app.js:line:col\n";
-      exit 1
+    match read_line () with
+    | "" -> translate i
+    | l ->
+      match parse_loc l with
+      | Error e -> Printf.eprintf "%s\n%!" e; translate i
+      | Ok {source; line = gen_line; col = gen_col} ->
+        ignore source; (* FIXME *)
+        lookup ~gen_line ~gen_col i |>
+          summarize ~prefix sm |>
+          Option.map ~f:show_range |>
+          Option.value ~default:"not found" |>
+          Printf.printf "%s\n%!";
+        translate i
   in
   match op with
   | `Translate ->
