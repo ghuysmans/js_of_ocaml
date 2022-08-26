@@ -91,6 +91,7 @@ function caml_int_of_string (s) {
 }
 
 //Provides: caml_mul const
+//Weakdef
 function caml_mul(a,b){
   return Math.imul(a,b);
 }
