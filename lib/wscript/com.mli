@@ -13,7 +13,8 @@ type variant =
   | Null : variant
   | Array : _ array -> variant
   | Bool : bool -> variant
-  | Number : float -> variant
+  | Float : float -> variant
+  | Int : int -> variant
   | String : string -> variant
   | Object : _ Js.t -> variant
 
