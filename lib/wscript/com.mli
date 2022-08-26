@@ -9,6 +9,7 @@ module Unsafe : sig
 end
 
 type variant =
+  | Empty : variant
   | Null : variant
   | Array : _ array -> variant
   | Bool : bool -> variant

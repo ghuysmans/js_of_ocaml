@@ -9,6 +9,7 @@ module Unsafe = struct
 end
 
 type variant =
+  | Empty : variant
   | Null : variant
   | Array : _ array -> variant
   | Bool : bool -> variant
@@ -17,6 +18,7 @@ type variant =
   | Object : _ Js.t -> variant
 
 let variant = function
+  | Empty -> Js.Unsafe.pure_js_expr "undefined"
   | Null -> Js.Unsafe.inject Js.null
   | Array a -> Js.Unsafe.inject (Js.array a)
   | Bool b -> Js.Unsafe.inject (Js.bool b)
