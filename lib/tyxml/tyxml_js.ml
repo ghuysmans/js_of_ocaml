@@ -180,8 +180,7 @@ module Xml = struct
         let n = Js.string n' in
         match att with
         | Attr a ->
-            (* Note that once we have weak pointers working, we'll need to React.S.retain *)
-            let (_ : unit React.S.t) =
+            let (s : unit React.S.t) =
               React.S.map
                 (function
                   | Some v -> (
@@ -200,7 +199,7 @@ module Xml = struct
                               Js.Unsafe.set node name Js.null)))
                 a
             in
-            ()
+            ignore (React.S.retain a (fun () -> ignore s))
         | Event h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
         | MouseEvent h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
         | KeyboardEvent h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
@@ -359,9 +358,8 @@ module Util = struct
 
   let update_children (dom : Dom.node Js.t) (nodes : Dom.node Js.t t) =
     removeChildren dom;
-    (* Note that once we have weak pointers working, we'll need to React.S.retain *)
-    let _s : unit React.S.t = fold (fun () msg -> merge_msg dom msg) nodes () in
-    ()
+    let s : unit React.S.t = fold (fun () msg -> merge_msg dom msg) nodes () in
+    ignore (React.E.retain (event nodes) (fun () -> ignore s))
 end
 
 module R = struct
