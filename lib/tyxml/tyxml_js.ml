@@ -199,7 +199,10 @@ module Xml = struct
                               Js.Unsafe.set node name Js.null)))
                 a
             in
-            ignore (React.S.retain a (fun () -> ignore (React.S.map ignore s)))
+            let (`R _) =
+              React.S.retain a (fun () -> ignore (React.S.map (fun _ -> ()) s))
+            in
+            ()
         | Event h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
         | MouseEvent h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
         | KeyboardEvent h -> Js.Unsafe.set node n (fun ev -> Js.bool (h ev))
@@ -359,7 +362,10 @@ module Util = struct
   let update_children (dom : Dom.node Js.t) (nodes : Dom.node Js.t t) =
     removeChildren dom;
     let s : unit React.S.t = fold (fun () msg -> merge_msg dom msg) nodes () in
-    ignore (React.E.retain (event nodes) (fun () -> ignore (React.S.map ignore s)))
+    let (`R _) =
+      React.E.retain (event nodes) (fun () -> ignore (React.S.map (fun _ -> ()) s))
+    in
+    ()
 end
 
 module R = struct
