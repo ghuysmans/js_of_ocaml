@@ -2,22 +2,20 @@ open Js_of_ocaml
 open Js_of_ocaml_tyxml.Tyxml_js
 open ReactiveData
 open Html
-open Dom_html
 open Webtest.Suite
 
 let retain wrapper =
   let l, h = RList.create [] in
   let ul = R.Html.ul (RList.map (fun x -> li [txt x]) l) in
-  ignore @@ document##.body##appendChild (To_dom.of_node ul);
-  let counter = ref 1 in
+  let node = To_dom.of_node ul in
   let f () =
-    RList.cons (string_of_int !counter) h;
-    let len = (To_dom.of_ul ul)##.childNodes##.length in
-    assert_equal ~label:"children" ~printer:string_of_int !counter len;
-    if !counter > 3 then wrapper Async.noop;
-    incr counter
+    RList.cons "x" h;
+    let len = node##.childNodes##.length in
+    wrapper (fun () ->
+      assert_equal ~label:"children" ~printer:string_of_int 1 len
+    )
   in
-  ignore @@ Dom_html.window##setInterval (Js.wrap_callback f) 3000.
+  ignore @@ Dom_html.window##setInterval (Js.wrap_callback f) 12000.
 
 let suite =
   "browser_suite" >::: [
