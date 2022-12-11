@@ -1,0 +1,4 @@
+(executable
+ (name client) (modes js)
+ (libraries js_of_ocaml-tyxml webtest webtest-js)
+ (preprocess (pps js_of_ocaml-ppx)))
