@@ -53,6 +53,8 @@ module Svg : Svg_sigs.Make(Xml).T with module Xml.W = Xml_wrap.NoWrap
 
 module Html : Html_sigs.Make(Xml)(Svg).T with module Xml.W = Xml_wrap.NoWrap
 
+module Math : Math_sigs.Make(Xml)(Html).T with module Xml.W = Xml_wrap.NoWrap
+
 (** @deprecated Use {!Tyxml_js.Html}. *)
 module Html5 :
   Html_sigs.Make(Xml)(Svg).T
@@ -110,6 +112,11 @@ module R : sig
 
   module Html :
     Html_sigs.Make(Xml)(Svg).T
+      with type +'a elt = 'a Html.elt
+       and type +'a attrib = 'a Html.attrib
+
+  module Math :
+    Math_sigs.Make(Xml)(Html).T
       with type +'a elt = 'a Html.elt
        and type +'a attrib = 'a Html.attrib
 

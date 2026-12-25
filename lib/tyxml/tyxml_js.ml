@@ -274,8 +274,24 @@ module Xml_Svg = struct
     (e :> Dom.node Js.t)
 end
 
+module Xml_Math = struct
+  include Xml
+
+  let leaf ?(a = []) name =
+    let e = Dom_html.document##createElementNS Dom_math.xmlns (Js.string name) in
+    attach_attribs e a;
+    (e :> Dom.node Js.t)
+
+  let node ?(a = []) name children =
+    let e = Dom_html.document##createElementNS Dom_math.xmlns (Js.string name) in
+    attach_attribs e a;
+    List.iter (fun c -> ignore (e##appendChild c)) children;
+    (e :> Dom.node Js.t)
+end
+
 module Svg = Svg_f.Make (Xml_Svg)
 module Html = Html_f.Make (Xml) (Svg)
+module Math = Math_f.Make (Xml_Math) (Html)
 module Html5 = Html
 
 module To_dom = Tyxml_cast.MakeTo (struct
@@ -505,7 +521,20 @@ module R = struct
       (e :> Dom.node Js.t)
   end
 
+  module Xml_Math = struct
+    include Xml
+
+    let leaf = Xml_Math.leaf
+
+    let node ?(a = []) name l =
+      let e = Dom_html.document##createElementNS Dom_math.xmlns (Js.string name) in
+      attach_attribs e a;
+      Util.update_children (e :> Dom.node Js.t) l;
+      (e :> Dom.node Js.t)
+  end
+
   module Svg = Svg_f.Make (Xml_Svg)
   module Html = Html_f.Make (Xml) (Svg)
+  module Math = Math_f.Make (Xml_Math) (Html)
   module Html5 = Html
 end
